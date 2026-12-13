@@ -11,13 +11,14 @@
   const maxAirLitres = (volumeL, gaugeBar) => volumeL * gaugeBar / P0;
 
   const RATE = 0.22;  // görsel zaman ölçeği (1/s)
-  const LEAK = 0.4;   // kaçak açıklığının girişe oranı
+  const LEAK = 0.4;   // kaçıran her musluğun açıklığının girişe oranı
 
+  // cfg.leak: hava kaçıran musluk sayısı
   // s = {p: ev içi mutlak basınç, read: sayaçtan geçen litre}
   function step(s, cfg, dt) {
     const pm = P0 + cfg.gauge, k = RATE * pm;
     const pIn = k * Math.sqrt(Math.max(0, 1 - (s.p / pm) ** 2));
-    const pOut = cfg.leak ? k * LEAK * Math.sqrt(Math.max(0, (s.p ** 2 - P0 ** 2) / pm ** 2)) : 0;
+    const pOut = cfg.leak ? k * LEAK * cfg.leak * Math.sqrt(Math.max(0, (s.p ** 2 - P0 ** 2) / pm ** 2)) : 0;
     const dIn = cfg.leak ? pIn * dt : Math.min(pIn * dt, pm - s.p);
     s.p = Math.min(pm, s.p + dIn - pOut * dt);
     s.read += dIn * cfg.volume / P0;

@@ -6,9 +6,11 @@ const run = (cfg, T) => { const s = { p: P0, read: 0 }; for (let t = 0; t < T; t
 near(pipeLitres(50, 20), 15.708);
 near(maxAirLitres(15.708, 5), 77.53);
 for (const [v, g] of [[2, 1], [15.7, 5], [460, 10]]) {
-  const a = run({ volume: v, gauge: g, leak: false }, 15), b = run({ volume: v, gauge: g, leak: false }, 60);
+  const a = run({ volume: v, gauge: g, leak: 0 }, 15), b = run({ volume: v, gauge: g, leak: 0 }, 60);
   near(a.read, maxAirLitres(v, g), 1e-6); assert.strictEqual(a.read, b.read); // sınırda durur
-  const c = run({ volume: v, gauge: g, leak: true }, 30), d = run({ volume: v, gauge: g, leak: true }, 60), e = run({ volume: v, gauge: g, leak: true }, 90);
+  const c = run({ volume: v, gauge: g, leak: 1 }, 30), d = run({ volume: v, gauge: g, leak: 1 }, 60), e = run({ volume: v, gauge: g, leak: 1 }, 90);
   near(e.read - d.read, d.read - c.read); assert(e.read - d.read > maxAirLitres(v, g)); // kaçakta sabit hızla sürer
 }
+const one = run({ volume: 20, gauge: 5, leak: 1 }, 60), two = run({ volume: 20, gauge: 5, leak: 2 }, 60);
+assert(two.read > one.read && two.p < one.p); // iki kaçak daha çok yazdırır
 console.log('tamam');

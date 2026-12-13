@@ -14,7 +14,7 @@ h1,h2,p{margin:0}
 .chart-head h2{font:600 1.2rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif}.chart-head span{color:var(--mute);font-size:.92rem}
 /* sahne */
 .pipe-o,.pipe-i{fill:none;stroke-linejoin:round}
-.pipe-o{stroke:var(--ink);stroke-width:48}.pipe-i{stroke:#eef5f8;stroke-width:42}.pipe-i.main{stroke:#a9cfe0}
+.pipe-o{stroke:var(--ink);stroke-width:36}.pipe-i{stroke:#eef5f8;stroke-width:30}.pipe-i.main{stroke:#a9cfe0}
 .dot{fill:var(--water)}
 .meter-o{fill:var(--brass);stroke:var(--ink);stroke-width:3}.meter-f{fill:#fff;stroke:var(--ink);stroke-width:2}
 .tick{stroke:var(--ink);stroke-width:2}
@@ -27,8 +27,10 @@ h1,h2,p{margin:0}
 .water{fill:var(--pale)}.glass{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .bub{fill:#fff;stroke:var(--water);stroke-width:2}
 .lbl{font:500 19px Barlow,sans-serif;fill:var(--ink)}.mid{text-anchor:middle}
+.tank{fill:#eef5f8;stroke:var(--water);stroke-width:6}
+.off{opacity:.3}.off .tank{stroke-dasharray:8 6}
 /* panel */
-.seg{border:0;padding:0;margin:0 0 20px;display:grid;grid-template-columns:1fr 1fr}
+.seg{border:0;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr}
 .seg legend,.ctl>span{font-weight:500;padding:0}
 .seg legend{margin-bottom:6px}
 .seg span{display:block;text-align:center;padding:10px 6px;border:1px solid var(--ink);cursor:pointer;background:var(--paper)}
