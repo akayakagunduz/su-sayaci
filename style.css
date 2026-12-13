@@ -8,7 +8,7 @@ h1,h2,p{margin:0}
 .scene svg{display:block;width:100%}
 #scene{height:auto}
 #chart{flex:1;height:0;min-height:170px}
-.status{font-weight:600;line-height:1.35;min-height:2.7em;margin-top:12px;color:var(--water)}
+.status{font-weight:600;line-height:1.35;min-height:2.7em;margin-block:12px 8px;color:var(--water)}
 .status.stop{color:var(--ink)}.status.leak{color:var(--red)}
 .chart-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:8px 0}
 .chart-head h2{font:600 1.2rem/1.2 "Barlow Condensed","Arial Narrow",sans-serif}.chart-head span{color:var(--mute);font-size:.92rem}
@@ -42,7 +42,7 @@ h1,h2,p{margin:0}
 output,dd{font-variant-numeric:tabular-nums}output{white-space:nowrap;font-weight:600}
 .ctl small{display:flex;justify-content:space-between;color:var(--mute);font-size:.82rem;line-height:1;margin-top:-2px}
 input[type=range]{width:100%;height:24px;margin:0;accent-color:var(--water)}
-button{width:100%;font:600 1rem Barlow,sans-serif;padding:11px;border:0;border-radius:5px;background:var(--water);color:#fff;cursor:pointer}
+button{width:100%;font:600 1.25rem/1.25 Barlow,sans-serif;padding:20px 12px;text-wrap:balance;border:0;border-radius:5px;background:var(--water);color:#fff;cursor:pointer}
 button:hover{background:#0b5a8a}
 .read{margin:12px 0 0}.read div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 dd{margin:0;font-weight:600;white-space:nowrap}
