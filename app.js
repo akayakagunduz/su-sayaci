@@ -1,5 +1,5 @@
 (function () {
-  const { P0, pipeLitres, maxAirLitres, step } = Physics;
+  const { P0, pipeLitres, maxAirLitres, start, step, BRANCH } = Physics;
   const $ = id => document.getElementById(id);
   const fmt = (n, d = 0) => n.toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
   const litres = n => fmt(n, n < 100 ? 1 : 0) + ' L';
@@ -23,24 +23,40 @@
     return el('text', { x: x + 7.75, y: 125, class: 'digt' }, $('digits'));
   });
 
-  // Hava tanecikleri: K mutfak kolu, B ana hat ve banyo kolu, T hidrofor
+  // Hava tanecikleri: K mutfak kolu, B ana hat ve banyo kolu. Su varsa yalnızca havalı bölümde görünürler.
   const paths = {};
-  for (const [k, from] of [['K', 125], ['B', 0], ['T', 300]]) {
-    const e = $('path' + k); paths[k] = { e, from, L: e.getTotalLength() };
+  for (const [k, from, bend] of [['K', 125, 110], ['B', 0, 330]]) {
+    const e = $('path' + k); paths[k] = { e, from, bend, L: e.getTotalLength() };
   }
   let dots = [], bubbles = [];
+  let air = { M: 1, K: 1, B: 1 }; // bölümlerin hava oranı
   const place = d => {
-    const { e, L } = paths[d.k], p = e.getPointAtLength(Math.max(0, Math.min(L, d.s)));
-    const vertical = Math.abs(p.y - 150) > 1, o = p.y < 100 ? d.o * 2.6 : d.o;
-    d.e.setAttribute('cx', p.x + (vertical ? o : 0));
-    d.e.setAttribute('cy', p.y + (vertical ? 0 : o));
+    const { bend, L } = paths[d.k], s = Math.max(0, Math.min(L, d.s)), x0 = 240 + bend;
+    const down = Math.max(0, s - bend - 15) / (L - bend - 15), inBranch = s > bend + 15;
+    const part = inBranch ? air[d.k] : air.M;
+    const x = inBranch ? x0 + d.o * 11 : 240 + Math.min(s, bend + 10);
+    const y = inBranch ? 165 + down * 60 * part : 139 + (d.o + 1) / 2 * Math.max(0, 30 * part - 8);
+    d.e.setAttribute('cx', x); d.e.setAttribute('cy', y);
+    d.e.setAttribute('visibility', part > .15 && d.rank < part ? 'visible' : 'hidden');
   };
   const addDot = (k, spread) => {
     const { from, L } = paths[k], target = from + Math.random() * (L - from);
-    const d = { k, s: spread ? target : 0, target, o: (Math.random() - .5) * 22, ph: Math.random() * 6, e: el('circle', { r: 3, class: 'dot' }, $('dots')) };
+    const d = { k, s: spread ? target : 0, target, o: Math.random() * 2 - 1, rank: Math.random(), ph: Math.random() * 6, e: el('circle', { r: 3, class: 'dot' }, $('dots')) };
     dots.push(d); place(d);
   };
-  const pickPath = () => cfg.tank && Math.random() < .36 ? 'T' : Math.random() < .16 ? 'K' : 'B';
+  const pickPath = () => Math.random() < .16 ? 'K' : 'B';
+
+  // Su önce musluk kollarını, sonra ana hattı doldurur; boşalırken tersi olur
+  function drawWater() {
+    const V = cfg.volume, two = 2 * BRANCH * V, main = Math.max(0, s.water - two);
+    const full = Math.min(cfg.water, two) / 2, low = s.water - main; // low: kollardaki toplam su
+    const kept = cfg.leak === 2 ? 0 : full * (2 - cfg.leak);
+    air = { M: 1 - main / (V - two) };
+    for (const k of ['K', 'B']) air[k] = 1 - (cfg.leaks.includes(k) ? Math.max(0, low - kept) / cfg.leak : full) / (BRANCH * V);
+    for (const [k, top, h] of [['M', 135, 30], ['K', 165, 60], ['B', 165, 60]]) {
+      $('w' + k).setAttribute('y', top + h * Math.max(0, air[k])); $('w' + k).setAttribute('height', h * Math.min(1, 1 - air[k]));
+    }
+  }
   const mains = [...Array(26)].map(() => ({ x: Math.random() * 90, e: el('circle', { r: 3, cy: 150 + (Math.random() - .5) * 22, class: 'dot' }, $('dots')) }));
 
   mains.forEach(m => m.e.setAttribute('cx', m.x));
@@ -48,19 +64,21 @@
   let cfg, s, t, hist, statusKey, last = 0, raf = 0;
 
   function readCfg() {
-    const len = +$('len').value, dia = +$('dia').value, gauge = +$('bar').value, tank = +$('tank').value;
-    cfg = { len, dia, gauge, volume: pipeLitres(len, dia) + tank, tank, leaks: ['K', 'B'].filter(k => document.querySelector(`[name=tap${k}]:checked`).value === 'leak') };
+    const len = +$('len').value, dia = +$('dia').value, gauge = +$('bar').value, pct = +$('water').value;
+    cfg = { len, dia, gauge, volume: pipeLitres(len, dia), leaks: ['K', 'B'].filter(k => document.querySelector(`[name=tap${k}]:checked`).value === 'leak') };
     cfg.leak = cfg.leaks.length;
-    cfg.max = maxAirLitres(cfg.volume, gauge);
+    cfg.water = cfg.volume * pct / 100;
+    cfg.room = cfg.volume - cfg.water;
+    cfg.max = maxAirLitres(cfg.room, gauge);
     $('oLen').value = len + ' m'; $('oDia').value = dia + ' mm';
-    $('oBar').value = fmt(gauge, 1) + ' bar'; $('oTank').value = tank ? tank + ' L' : 'Yok';
-    $('tankL').textContent = tank ? tank + ' L' : 'yok'; $('tankG').classList.toggle('off', !tank);
+    $('oBar').value = fmt(gauge, 1) + ' bar'; $('oWater').value = `%${pct} · ${litres(cfg.water)}`;
+    $('rMaxL').textContent = `${litres(cfg.max).replace(' L', '')} litre`;
     $('rMax').textContent = fmt(cfg.max / 1000, 3) + ' m³';
   }
 
   function restart() {
     readCfg();
-    s = { p: P0, read: 0, qIn: 0, qOut: 0 }; t = 0; hist = [[0, 0]]; statusKey = '';
+    s = start(cfg); drawWater(); t = 0; hist = [[0, 0]]; statusKey = '';
     dots.forEach(d => d.e.remove()); bubbles.forEach(b => b.e.remove()); dots = []; bubbles = [];
     if (still) { // hareketsiz tercih: sonucu doğrudan göster
       while (t < 14) advance(1 / 60);
@@ -73,11 +91,12 @@
     t += dt;
     step(s, cfg, dt);
     if (t - hist[hist.length - 1][0] > Math.max(.05, t / 300)) hist.push([t, s.read]);
-    const want = Math.round((cfg.tank ? 20 : 13) * s.p / P0);
+    const want = Math.round(13 * s.p / P0);
     while (dots.length < want) addDot(pickPath(), t < .1);
   }
 
   function move(dt) {
+    drawWater();
     const gone = [];
     for (const d of dots) {
       const out = cfg.leaks.includes(d.k);
@@ -106,19 +125,20 @@
     digits.forEach((d, i) => { if (d.textContent !== txt[i]) d.textContent = txt[i]; });
     $('needle').setAttribute('transform', `rotate(${(s.read * 36) % 360} 170 186)`);
     $('rP').textContent = `${fmt(s.p - P0, 1)} / ${fmt(cfg.gauge, 1)} bar`;
+    $('rRoom').textContent = litres(cfg.volume - s.water);
     $('rQ').textContent = litres(s.read);
     const from = cfg.leak === 2 ? 'iki musluktan da' : cfg.leaks[0] === 'K' ? 'mutfak musluğundan' : 'banyo musluğundan';
-    const key = cfg.leak ? 'leak' : s.p >= P0 + cfg.gauge - 1e-4 ? 'stop' : 'run';
+    const key = cfg.leak ? (s.draining ? 'drain' : 'leak') : cfg.room < 1e-9 ? 'full' : s.p >= P0 + cfg.gauge - 1e-4 ? 'stop' : 'run';
     if (key !== statusKey) {
-      statusKey = key; $('status').className = 'status ' + key;
-      $('status').textContent = { run: 'Hava giriyor, sayaç dönüyor', stop: 'Basınç eşitlendi, sayaç durdu', leak: `Hava ${from} çıkıyor, sayaç dönmeye devam ediyor` }[key];
+      statusKey = key; $('status').className = 'status ' + ({ full: 'stop', drain: 'leak' }[key] || key);
+      $('status').textContent = { run: 'Hava giriyor, sayaç dönüyor', full: 'Borular su dolu, havaya yer yok: sayaç dönmüyor', drain: 'Önce borudaki su çıkıyor, yerine hava giriyor: sayaç dönüyor', stop: 'Basınç eşitlendi, sayaç durdu', leak: `Hava ${from} çıkıyor, sayaç dönmeye devam ediyor` }[key];
     }
     chart();
   }
 
   function chart() {
-    const c = $('chart'), w = c.clientWidth, h = 170, l = 6, r = 6, top = 24, b = 24;
-    const X = Math.max(12, t), Y = Math.max(cfg.max * 1.15, s.read * 1.08);
+    const c = $('chart'), w = c.clientWidth, h = c.clientHeight, l = 6, r = 6, top = 24, b = 24;
+    const X = Math.max(12, t), Y = Math.max(cfg.max * 1.15, s.read * 1.08, .5);
     const x = v => l + v / X * (w - l - r), y = v => h - b - v / Y * (h - top - b);
     if (!c.firstChild) {
       c.ax = el('line', { class: 'ax' }, c); c.a0 = el('text', { class: 'axt' }, c); c.a1 = el('text', { class: 'axt', 'text-anchor': 'end' }, c);
@@ -141,7 +161,7 @@
     raf = requestAnimationFrame(frame);
   }
 
-  ['len', 'dia', 'bar', 'tank'].forEach(id => $(id).addEventListener('input', restart));
+  ['len', 'dia', 'bar', 'water'].forEach(id => $(id).addEventListener('input', restart));
   document.querySelectorAll('.seg input').forEach(r => r.addEventListener('change', restart));
   $('replay').addEventListener('click', restart);
   addEventListener('resize', chart);
