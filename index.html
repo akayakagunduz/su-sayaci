@@ -8,14 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <main>
 <h1 class="sr">Hava su sayacını ne kadar döndürebilir?</h1>
 <section class="wrap sim" aria-label="Simülasyon">
   <div class="scene">
-    <p class="status" id="status" role="status"></p>
     <svg viewBox="0 48 640 372" id="scene" role="img" aria-label="Şebekeden gelen hava sayaçtan geçip mutfak ve banyo hattına giriyor. Borularda birikmiş su olabilir. İki musluğun ucu da su dolu bardağa batırılmış.">
       <path d="M-10 150H100M240 150H570V225M350 150V225" class="pipe-o"/>
       <path d="M-10 150H100" class="pipe-i main"/>
@@ -71,7 +70,8 @@
     <label class="ctl"><span>Boru iç çapı <output id="oDia"></output></span><input type="range" id="dia" min="12" max="32" step="1" value="20"><small><span>12</span><span>32 mm</span></small></label>
     <label class="ctl"><span>Şebeke basıncı <output id="oBar"></output></span><input type="range" id="bar" min="1" max="10" step="0.5" value="5"><small><span>1</span><span>10 bar</span></small></label>
     <label class="ctl"><span>Borularda birikmiş su <output id="oWater"></output></span><input type="range" id="water" min="0" max="100" step="5" value="50"><small><span>Boş</span><span>Tamamen dolu</span></small></label>
-    <button id="replay" type="button">Baştan başlat</button>
+    <button id="replay" type="button">Hava basıncı simülasyonunu başlat</button>
+    <p class="status" id="status" role="status"></p>
     <dl class="read">
       <div><dt>Borularda havaya kalan yer</dt><dd id="rRoom"></dd></div>
       <div><dt>Evdeki basınç</dt><dd id="rP"></dd></div>
@@ -81,7 +81,7 @@
   </div>
 </section>
 </main>
-<script src="physics.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="physics.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
