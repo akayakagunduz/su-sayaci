@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hava su sayacını ne kadar döndürebilir?</title>
+<meta name="description" content="Musluklar kapalıyken hava basıncı su sayacını sürekli döndürebilir mi? Etkileşimli simülasyon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1 class="sr">Hava su sayacını ne kadar döndürebilir?</h1>
+<section class="wrap sim" aria-label="Simülasyon">
+  <div class="scene">
+    <p class="status" id="status" role="status"></p>
+    <svg viewBox="0 0 640 400" id="scene" role="img" aria-label="Şebekeden gelen hava sayaçtan geçip ev borusuna giriyor; borunun ucundaki musluk su dolu bardağa batırılmış.">
+      <path d="M-10 150H100" class="pipe-o"/><path d="M-10 150H100" class="pipe-i main"/>
+      <path d="M240 150H592V245H410" class="pipe-o"/>
+      <path d="M240 150H592V245H410" class="pipe-i" id="house"/>
+      <g id="dots"></g>
+      <!-- bardak -->
+      <path d="M344 305H444L437 384H351Z" class="water"/>
+      <g id="bubbles"></g>
+      <path d="M340 278L351 386H437L448 278" class="glass"/>
+      <!-- musluk -->
+      <path d="M418 222H388Q372 222 372 240V326H400V268H418Z" class="tap"/>
+      <path d="M396 222V204" class="stem"/><path d="M374 202H418" class="handle" id="handle"/>
+      <!-- sayaç -->
+      <circle cx="170" cy="150" r="92" class="meter-o"/>
+      <circle cx="170" cy="150" r="80" class="meter-f"/>
+      <g id="ticks"></g>
+      <g id="digits"></g>
+      <text x="128" y="156" class="unit">m³</text>
+      <g id="needle"><path d="M170 138L175 186L170 194L165 186Z" transform="translate(0 0)" class="needle"/></g>
+      <circle cx="170" cy="186" r="5" class="hub"/>
+      <text x="4" y="112" class="lbl">Şebeke</text>
+      <text x="170" y="272" class="lbl mid">Sayaç</text>
+      <text x="410" y="112" class="lbl mid">Evin boruları</text>
+      <text x="462" y="340" class="lbl">Su dolu bardak</text>
+    </svg>
+    <div class="chart-head"><h2>Sayaçtan geçen hava</h2><span>litre, zaman içinde</span></div>
+    <svg id="chart" role="img" aria-label="Sayaçtan geçen havanın zamanla değişimi"></svg>
+  </div>
+
+  <div class="panel">
+    <fieldset class="seg">
+      <legend>Musluğun durumu</legend>
+      <label><input type="radio" name="tap" value="closed" checked><span>Sızdırmıyor</span></label>
+      <label><input type="radio" name="tap" value="leak"><span>Hava kaçırıyor</span></label>
+    </fieldset>
+    <label class="ctl"><span>Boru uzunluğu <output id="oLen"></output></span><input type="range" id="len" min="10" max="200" step="5" value="50"></label>
+    <label class="ctl"><span>Boru iç çapı <output id="oDia"></output></span><input type="range" id="dia" min="12" max="32" step="1" value="20"></label>
+    <label class="ctl"><span>Şebeke basıncı <output id="oBar"></output></span><input type="range" id="bar" min="1" max="10" step="0.5" value="5"></label>
+    <label class="ctl"><span>Kapalı tank (hidrofor, termosifon) <output id="oTank"></output></span><input type="range" id="tank" min="0" max="300" step="10" value="0"></label>
+    <button id="replay" type="button">Baştan başlat</button>
+    <dl class="read">
+      <div><dt>Evdeki hava basıncı</dt><dd id="rP"></dd></div>
+      <div><dt>Sayaçtan geçen</dt><dd id="rQ"></dd></div>
+      <div class="big"><dt>Musluklar kapalıyken havanın yazdırabileceği en fazla tüketim</dt><dd id="rMax"></dd></div>
+    </dl>
+  </div>
+</section>
+</main>
+<script src="physics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
