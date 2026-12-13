@@ -61,7 +61,7 @@
 
   mains.forEach(m => m.e.setAttribute('cx', m.x));
 
-  let cfg, s, t, hist, statusKey, last = 0, raf = 0;
+  let cfg, s, t, hist, statusKey, last = 0, raf = 0, running = false;
 
   function readCfg() {
     const len = +$('len').value, dia = +$('dia').value, gauge = +$('bar').value, pct = +$('water').value;
@@ -76,23 +76,35 @@
     $('rMax').textContent = fmt(cfg.max / 1000, 3) + ' m³';
   }
 
-  function restart() {
+  // Başlangıç durumuna döner ve düğmeye basılmasını bekler
+  function reset() {
+    cancelAnimationFrame(raf); running = false;
     readCfg();
-    s = start(cfg); drawWater(); t = 0; hist = [[0, 0]]; statusKey = '';
+    s = start(cfg); t = 0; hist = [[0, 0]]; statusKey = '';
     dots.forEach(d => d.e.remove()); bubbles.forEach(b => b.e.remove()); dots = []; bubbles = [];
+    drawWater(); fillDots(true); draw();
+  }
+
+  function run() {
+    reset(); running = true;
     if (still) { // hareketsiz tercih: sonucu doğrudan göster
       while (t < 14) advance(1 / 60);
+      drawWater();
       dots.forEach(d => { d.s = d.target; place(d); });
       draw();
-    } else { last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); }
+    } else { last = 0; raf = requestAnimationFrame(frame); }
+  }
+
+  function fillDots(spread) {
+    const want = Math.round(13 * s.p / P0);
+    while (dots.length < want) addDot(pickPath(), spread);
   }
 
   function advance(dt) {
     t += dt;
     step(s, cfg, dt);
     if (t - hist[hist.length - 1][0] > Math.max(.05, t / 300)) hist.push([t, s.read]);
-    const want = Math.round(13 * s.p / P0);
-    while (dots.length < want) addDot(pickPath(), t < .1);
+    fillDots(false);
   }
 
   function move(dt) {
@@ -128,10 +140,10 @@
     $('rRoom').textContent = litres(cfg.volume - s.water);
     $('rQ').textContent = litres(s.read);
     const from = cfg.leak === 2 ? 'iki musluktan da' : cfg.leaks[0] === 'K' ? 'mutfak musluğundan' : 'banyo musluğundan';
-    const key = cfg.leak ? (s.draining ? 'drain' : 'leak') : cfg.room < 1e-9 ? 'full' : s.p >= P0 + cfg.gauge - 1e-4 ? 'stop' : 'run';
+    const key = !running ? 'idle' : cfg.leak ? (s.draining ? 'drain' : 'leak') : cfg.room < 1e-9 ? 'full' : s.p >= P0 + cfg.gauge - 1e-4 ? 'stop' : 'run';
     if (key !== statusKey) {
-      statusKey = key; $('status').className = 'status ' + ({ full: 'stop', drain: 'leak' }[key] || key);
-      $('status').textContent = { run: 'Hava giriyor, sayaç dönüyor', full: 'Borular su dolu, havaya yer yok: sayaç dönmüyor', drain: 'Önce borudaki su çıkıyor, yerine hava giriyor: sayaç dönüyor', stop: 'Basınç eşitlendi, sayaç durdu', leak: `Hava ${from} çıkıyor, sayaç dönmeye devam ediyor` }[key];
+      statusKey = key; $('status').className = 'status ' + ({ idle: 'stop', full: 'stop', drain: 'leak' }[key] || key);
+      $('status').textContent = { idle: 'Ayarları seçin, başlatmak için düğmeye basın', run: 'Hava giriyor, sayaç dönüyor', full: 'Borular su dolu, havaya yer yok: sayaç dönmüyor', drain: 'Önce borudaki su çıkıyor, yerine hava giriyor: sayaç dönüyor', stop: 'Basınç eşitlendi, sayaç durdu', leak: `Hava ${from} çıkıyor, sayaç dönmeye devam ediyor` }[key];
     }
     chart();
   }
@@ -161,9 +173,9 @@
     raf = requestAnimationFrame(frame);
   }
 
-  ['len', 'dia', 'bar', 'water'].forEach(id => $(id).addEventListener('input', restart));
-  document.querySelectorAll('.seg input').forEach(r => r.addEventListener('change', restart));
-  $('replay').addEventListener('click', restart);
+  ['len', 'dia', 'bar', 'water'].forEach(id => $(id).addEventListener('input', reset));
+  document.querySelectorAll('.seg input').forEach(r => r.addEventListener('change', reset));
+  $('replay').addEventListener('click', run);
   addEventListener('resize', chart);
-  restart();
+  reset();
 })();
